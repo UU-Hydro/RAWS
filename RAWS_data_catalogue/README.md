@@ -3,81 +3,39 @@
 One tidy, consistently named folder tree of all PCR-GLOBWB and QUAlloc input
 data for RAWS, plus small test domains cut out of it.
 
-1. `manifest.yml` lists every dataset: where it really lives, what it should be
-   called, and which ini option it feeds.
-2. `build.py` turns that list into a tree of symlinks, `CATALOGUE/GLOBAL_INPUTS/`.
-3. `make_testcase.py` delineates the river basins listed in `testcases.yml` and
-   crops every dataset to them, giving `CATALOGUE/TEST_CASES/<name>/`.
+## Stable catalogue
 
-`CATALOGUE/` is generated and is not in git. The two yml files and the scripts
-are the record; anyone with access to the same file systems can rebuild it.
+The stable catalogue is in `/scratch/depfg/RAWS/`. Use this one for model runs, and
+do not edit it by hand.
 
-## Quick start
+It is built from the [`main` branch of UU-Hydro/RAWS](https://github.com/UU-Hydro/RAWS/tree/main)
+by `publish.sh`. Every night at 20:00, a cron job on Barry's account checks `main` and
+publishes anything new.
 
-The environment is managed with [pixi](https://pixi.sh); `pixi.toml` and
-`pixi.lock` pin it. Run both steps from this folder with:
+No write access to `/scratch/depfg/RAWS/`? That's the point. Speak to Bram, Barry or Gabriel.
+
+## Your own development catalogue
+
+Clone the repo, create a branch, and build (needs [pixi](https://pixi.sh)):
 
 ```bash
+git clone https://github.com/UU-Hydro/RAWS.git
+cd RAWS/RAWS_data_catalogue
+git switch -c my_change
 ./create_catalogue.sh
 ```
 
-or one at a time, in this order:
+This creates `CATALOGUE/` in your clone, and never touches the stable catalogue:
 
-```bash
-pixi run python build.py
-pixi run python make_testcase.py
-```
+- `GLOBAL_INPUTS/`: links to every dataset in `manifest.yml`
+- `TEST_CASES/`: those datasets cropped to every basin in `testcases.yml`
 
-`build.py` is quick: it only makes links, and removes the links of entries that
-were dropped from `manifest.yml` or given a new `dst`.
+To change what is in it, edit those two files as below and rerun
+`./create_catalogue.sh`.
 
-`make_testcase.py` reads `CATALOGUE/GLOBAL_INPUTS/MANIFEST.yml`, so `build.py`
-must have run first, and must be rerun after every change to `manifest.yml`.
-It deletes and rewrites each test case in `testcases.yml` from scratch, and
-reads a lot of data from `/scratch`, so it is the slow step.
+### Add a dataset
 
-## What you get
-
-```
-CATALOGUE/
-├── GLOBAL_INPUTS/
-│   ├── MANIFEST.yml        what was built: every dataset with its path, ini_key,
-│   │                       source, size and build date
-│   ├── forcing/            W5E5 and CRU forcing, and the downscaling factors
-│   ├── 30arcminutes/
-│   ├── 5arcminutes/
-│   ├── 30arcseconds/       PCR-GLOBWB inputs per resolution
-│   └── qualloc/            QUAlloc inputs, 5 arcmin only
-│                           all of it symlinks to the real global files
-└── TEST_CASES/
-    └── <name>/             one per test case: tugela/, rhine/
-        ├── clone_maps/     clone and basin mask per resolution, one table of
-        │                   their grids and areas, and one map of both
-        │   └── sub_basins/ if `sub_basins` is set in testcases.yml: per
-        │                   <res>/ a clone and mask per sub-basin, one table
-        │                   of their grids, areas, run batch, downstream
-        │                   sub-basin and the outlet and inlet cells for
-        │                   discharge handoff, and one map of them all
-        ├── forcing/
-        ├── 30arcminutes/
-        ├── 5arcminutes/
-        ├── 30arcseconds/
-        └── qualloc/        real files, cropped to the test domain
-```
-
-## Test cases
-
-`testcases.yml` defines the domains; the comments at the top of that file
-explain the options.
-
-- `tugela`: Tugela basin, South Africa, ~29,000 km2. One domain, no sub-basins.
-- `rhine`: Rhine and Meuse, ~197,000 km2, split into up to 6 sub-basins, so it
-  also has `clone_maps/sub_basins/`.
-
-
-## Adding a dataset
-
-Add an entry to `manifest.yml` and rerun `create_catalogue.sh`.
+Add an entry to `manifest.yml`. The nesting sets the folder it goes in:
 
 ```yaml
 5arcminutes:
@@ -88,7 +46,34 @@ Add an entry to `manifest.yml` and rerun `create_catalogue.sh`.
       ini_key: cellAreaMap
 ```
 
-- `src` is where the data really lives: a file or a directory.
-- `dst` is the name it gets in the catalogue. The folder comes from the nesting
-  in `manifest.yml`, so `dst` is only the file name.
-- `ini_key` is the PCR-GLOBWB ini option, or options, it feeds.
+- `src`: the file or directory where the data really lives
+- `dst`: its name in the catalogue
+- `ini_key`: the PCR-GLOBWB or QUAlloc ini option(s) it feeds
+
+### Add a test case
+
+Add an entry to `testcases.yml`:
+
+```yaml
+tugela:
+  outlets: [[31.4583, -29.2083]]
+  search: [26.0, 34.0, -33.0, -25.0]
+```
+
+- `outlets`: `[lon, lat]` of each river mouth, approximate is fine
+- `search`: `[west, east, south, north]` window that contains the whole basin
+  (optional, default 5 degrees around the outlets)
+- `sub_basins`: maximum number of sub-basins to split it into (optional)
+
+The comments in `testcases.yml` explain these in full.
+
+## Getting your changes into the stable catalogue
+
+1. Open a pull request to `main` on [UU-Hydro/RAWS](https://github.com/UU-Hydro/RAWS).
+2. Wait until it is accepted and **merged**.
+3. That's it. The publish job is submitted at 20:00 that night, and once it has run your
+   changes are in `/scratch/depfg/RAWS/`. If it is urgent, ask Barry to run
+   `sbatch publish.sh`.
+
+`publish.sh` always builds from `main`, never from your clone. **If your pull request
+is not merged, your changes will not be in the stable catalogue.**

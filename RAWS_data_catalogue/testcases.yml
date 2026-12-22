@@ -1,4 +1,4 @@
-# Test case domains. 
+# Test cases: each basin here is cropped into TEST_CASES/<name>/.
 # Per test case:
 #   outlets  list of [lon, lat] basin mouths (required). Approximate is fine: each
 #            snaps to the largest LDD pit within `snap` deg (default 0.25). The

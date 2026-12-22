@@ -1,7 +1,7 @@
 # All three are required:
-#   src      where the data really lives
-#   dst      intended name inside the folder
-#   ini_key  the ini option(s) this feeds
+#   src      the file or directory where the data really lives
+#   dst      its name in the catalogue; the nesting below sets the folder
+#   ini_key  the PCR-GLOBWB or QUAlloc ini option(s) it feeds
 
 forcing:
 
