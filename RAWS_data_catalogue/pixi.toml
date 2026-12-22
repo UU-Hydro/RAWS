@@ -17,3 +17,30 @@ xarray = "*"
 pyyaml = "*"
 tqdm = "*"
 matplotlib = ">=3.11.2,<4"
+
+[tasks]
+# Build CATALOGUE/ in this clone.
+create = "python build.py && python make_testcase.py"
+
+# Submit a job that builds the stable catalogue from a fresh copy of main, never from
+# local changes. umask keeps it writable by its owner only.
+publish = '''
+sbatch -J publish_catalogue -p defq -N 1 -n 1 -c 32 --mem=128G -t 12:00:00 -o /scratch/depfg/RAWS/_logs/publish_%j_%u.log --wrap '
+set -e
+umask 022
+build=/scratch/depfg/RAWS/.build_$USER
+rm -rf $build
+git clone --depth 1 --branch main https://github.com/UU-Hydro/RAWS.git $build
+cd $build/RAWS_data_catalogue
+ln -s /scratch/depfg/RAWS CATALOGUE
+pixi run --manifest-path $build/RAWS_data_catalogue/pixi.toml create
+git rev-parse HEAD > /scratch/depfg/RAWS/_logs/published_commit
+cd /
+rm -rf $build
+'
+'''
+
+# For cron: publish unless main is already published or a publish is already queued.
+publish-if-new = '''
+test "$(git ls-remote https://github.com/UU-Hydro/RAWS.git refs/heads/main | cut -f1)" = "$(cat /scratch/depfg/RAWS/_logs/published_commit)" || test -n "$(squeue --me -h -n publish_catalogue)" || pixi run publish
+'''

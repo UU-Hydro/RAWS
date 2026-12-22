@@ -9,8 +9,8 @@ The stable catalogue is in `/scratch/depfg/RAWS/`. Use this one for model runs, 
 do not edit it by hand.
 
 It is built from the [`main` branch of UU-Hydro/RAWS](https://github.com/UU-Hydro/RAWS/tree/main)
-by `publish.sh`. Every night at 20:00, a cron job on Barry's account checks `main` and
-publishes anything new.
+by `pixi run publish`. Every night at 20:00, a cron job on Barry's account checks `main`
+and publishes anything new.
 
 No write access to `/scratch/depfg/RAWS/`? That's the point. Speak to Bram, Barry or Gabriel.
 
@@ -22,7 +22,7 @@ Clone the repo, create a branch, and build (needs [pixi](https://pixi.sh)):
 git clone https://github.com/UU-Hydro/RAWS.git
 cd RAWS/RAWS_data_catalogue
 git switch -c my_change
-./create_catalogue.sh
+pixi run create
 ```
 
 This creates `CATALOGUE/` in your clone, and never touches the stable catalogue:
@@ -31,7 +31,7 @@ This creates `CATALOGUE/` in your clone, and never touches the stable catalogue:
 - `TEST_CASES/`: those datasets cropped to every basin in `testcases.yml`
 
 To change what is in it, edit those two files as below and rerun
-`./create_catalogue.sh`.
+`pixi run create`.
 
 ### Add a dataset
 
@@ -73,7 +73,7 @@ The comments in `testcases.yml` explain these in full.
 2. Wait until it is accepted and **merged**.
 3. That's it. The publish job is submitted at 20:00 that night, and once it has run your
    changes are in `/scratch/depfg/RAWS/`. If it is urgent, ask Barry to run
-   `sbatch publish.sh`.
+   `pixi run publish`.
 
-`publish.sh` always builds from `main`, never from your clone. **If your pull request
+`pixi run publish` always builds from `main`, never from your clone. **If your pull request
 is not merged, your changes will not be in the stable catalogue.**
