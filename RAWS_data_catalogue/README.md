@@ -5,14 +5,10 @@ data for RAWS, plus small test domains cut out of it.
 
 ## Stable catalogue
 
-The stable catalogue is in `/scratch/depfg/RAWS/`. Use this one for model runs, and
-do not edit it by hand.
+The stable catalogue is in `/scratch/depfg/RAWS/`. This contains the most up to date cataloge and is what the runners in the [UU-Hydro/PCR-GLOBWB_model/RAWS](https://github.com/UU-Hydro/PCR-GLOBWB_model/tree/RAWS) uses by defualt.
 
-It is built from the [`main` branch of UU-Hydro/RAWS](https://github.com/UU-Hydro/RAWS/tree/main)
-by `pixi run publish`. Every night at 20:00, a cron job on Barry's account checks `main`
-and publishes anything new.
-
-No write access to `/scratch/depfg/RAWS/`? That's the point. Speak to Bram, Barry or Gabriel.
+Its built from the `main` branch in this repo and kept up to hourly. A cron job on Barry's account checks `main`
+and runs `pixi run publish-if-new`, which submits a publish job if anything is new.
 
 ## Your own development catalogue
 
@@ -71,8 +67,7 @@ The comments in `testcases.yml` explain these in full.
 
 1. Open a pull request to `main` on [UU-Hydro/RAWS](https://github.com/UU-Hydro/RAWS).
 2. Wait until it is accepted and **merged**.
-3. That's it. The publish job is submitted at 20:00 that night, and once it has run your
-   changes are in `/scratch/depfg/RAWS/`. If it is urgent, ask Barry to run
+3. Once merged, the stable catalogue is updated on the hour if `main` contains updated. If it is urgent, ask Barry to run
    `pixi run publish`.
 
 `pixi run publish` always builds from `main`, never from your clone. **If your pull request
