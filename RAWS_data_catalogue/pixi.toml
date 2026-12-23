@@ -32,15 +32,16 @@ build=/scratch/depfg/RAWS/.build_$USER
 rm -rf $build
 git clone --depth 1 --branch main https://github.com/UU-Hydro/RAWS.git $build
 cd $build/RAWS_data_catalogue
+git rev-parse HEAD > /scratch/depfg/RAWS/_logs/attempted_commit
 ln -s /scratch/depfg/RAWS CATALOGUE
 pixi run --manifest-path $build/RAWS_data_catalogue/pixi.toml create
-git rev-parse HEAD > /scratch/depfg/RAWS/_logs/published_commit
 cd /
 rm -rf $build
 '
 '''
 
-# For cron: publish unless main is already published or a publish is already queued.
+# For cron: publish unless GitHub is unreachable, main was already attempted or a publish is
+# already queued. Attempted, not published, so that a failing build is not resubmitted every run.
 publish-if-new = '''
-test "$(git ls-remote https://github.com/UU-Hydro/RAWS.git refs/heads/main | cut -f1)" = "$(cat /scratch/depfg/RAWS/_logs/published_commit)" || test -n "$(squeue --me -h -n publish_catalogue)" || pixi run publish
+new=$(git ls-remote https://github.com/UU-Hydro/RAWS.git refs/heads/main | cut -f1) && test -z "$new" || test "$new" = "$(cat /scratch/depfg/RAWS/_logs/attempted_commit)" || test -n "$(squeue --me -h -n publish_catalogue)" || pixi run publish
 '''
