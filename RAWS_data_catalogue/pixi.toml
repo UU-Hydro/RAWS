@@ -39,8 +39,11 @@ pixi run --manifest-path $build/RAWS_data_catalogue/pixi.toml create
 '
 '''
 
-# For cron: publish unless GitHub is unreachable, main was already attempted or a publish is
-# already queued. Attempted, not published, so that a failing build is not resubmitted every run.
+# For cron: publish unless GitHub is unreachable, main was already attempted or a publish is.
 publish-if-new = '''
-new=$(git ls-remote https://github.com/UU-Hydro/RAWS.git refs/heads/main | cut -f1) && test -z "$new" || test "$new" = "$(cat /scratch/depfg/RAWS/_logs/attempted_commit)" || test -n "$(squeue --me -h -n publish_catalogue)" || pixi run publish
+log=/scratch/depfg/RAWS/_logs/auto_publish.log
+new=$(git ls-remote https://github.com/UU-Hydro/RAWS.git refs/heads/main | cut -f1)
+sed -i "/^Last check/d" $log
+test -z "$new" || test "$new" = "$(cat /scratch/depfg/RAWS/_logs/attempted_commit)" || test -n "$(squeue --me -h -n publish_catalogue)" || echo "$(date): $(pixi run -q publish) for commit $new" >> $log
+echo "Last check: $(date), main is at $new" >> $log
 '''
