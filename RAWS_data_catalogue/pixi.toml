@@ -22,21 +22,20 @@ matplotlib = ">=3.11.2,<4"
 # Build CATALOGUE/ in this clone.
 create = "python build.py && python make_testcase.py"
 
-# Submit a job that builds the stable catalogue from a fresh copy of main, never from
-# local changes. umask keeps it writable by its owner only.
+# Submit a job that builds the stable catalogue from a fresh copy of main.
 publish = '''
-sbatch -J publish_catalogue -p defq -N 1 -n 1 -c 32 --mem=128G -t 12:00:00 -o /scratch/depfg/RAWS/_logs/publish_%j_%u.log --wrap '
+sbatch -J publish_catalogue -p defq -N 1 -n 1 -c 32 --mem=128G -t 12:00:00 -o /scratch/depfg/RAWS/_logs/publish_$(date +%Y-%m-%d_%Hh%M)_job%j.log --wrap '
 set -e
 umask 022
-build=/scratch/depfg/RAWS/.build_$USER
-rm -rf $build
+build=$(mktemp -d /tmp/raws_build_XXXXXX)
+trap "echo \"=== Publish ended with exit code \$? at \$(date)\"; rm -rf $build" EXIT
 git clone --depth 1 --branch main https://github.com/UU-Hydro/RAWS.git $build
 cd $build/RAWS_data_catalogue
 git rev-parse HEAD > /scratch/depfg/RAWS/_logs/attempted_commit
+echo "=== Publishing $(git log -1 --format="%h %s") on $(hostname) at $(date)"
+export TQDM_DISABLE=1
 ln -s /scratch/depfg/RAWS CATALOGUE
 pixi run --manifest-path $build/RAWS_data_catalogue/pixi.toml create
-cd /
-rm -rf $build
 '
 '''
 
