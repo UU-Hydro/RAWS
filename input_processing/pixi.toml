@@ -1,0 +1,15 @@
+# Environment for the scripts that process inputs before they go in the catalogue.
+[workspace]
+name = "input_processing"
+authors = ["vanjaarsveldbarry <a.s.vanjaarsveld@uu.nl>"]
+channels = ["conda-forge"]
+platforms = ["linux-64"]
+version = "0.1.0"
+
+[dependencies]
+python = ">=3.14,<3.15"
+gdal = ">=3.13,<4"
+numpy = ">=2.5,<3"
+netcdf4 = ">=1.7,<2"
+geopandas = ">=1.2.1,<2"
+libgdal-netcdf = ">=3.13.4,<4"

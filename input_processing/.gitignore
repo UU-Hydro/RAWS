@@ -1,0 +1,8 @@
+# pixi environment
+.pixi/
+
+# python bytecode
+__pycache__/
+
+# Slurm logs
+*.log
